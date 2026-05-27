@@ -1,0 +1,61 @@
+seed: 42
+output_dir: ./runs/stage2
+stage1_ckpt: ./runs/stage1/last.pt
+
+inherit_from: stage1.yaml
+
+# ---- VLM backbone ----
+vlm:
+  type: paligemma_mock        # in paper: PaliGemma-3B
+  hidden_dim: 1024
+  context_len: 1024
+  frozen_layers: 20           # freeze low layers
+  lora_rank: 16
+  lora_alpha: 32
+
+# ---- S2 strategist ----
+s2:
+  rollout_K: 5               # number of candidate chunks
+  rollout_H: 16              # planning horizon (steps)
+  target_region_dim: 64      # Gaussian region on manifold
+  temperature: 1.0
+
+# ---- S1 planner ----
+s1:
+  guidance_scale: 2.0        # classifier-free guidance to S2 region
+  noise_floor: 0.05
+
+# ---- S0 reactor ----
+s0:
+  residual_scale: 0.1        # max ΔAction as fraction of nominal
+  hidden_dim: 256
+
+# ---- Data ----
+data:
+  dataset: libero
+  episodes_dir: /data/libero
+  batch_size: 64
+  num_workers: 4
+  chunk_len: 16
+
+# ---- Training ----
+train:
+  epochs: 50
+  lr: 1.0e-4
+  lr_vlm: 5.0e-5
+  warmup_steps: 1000
+  grad_clip: 1.0
+  amp: true
+
+loss:
+  imitation: 1.0             # NLL on action tokens
+  cot_alignment: 0.5         # CoT subgoal aligned to LAM region
+  critic: 0.3                # CWMR critic loss
+
+logging:
+  use_wandb: false                # set to true after `wandb login`
+  use_tensorboard: true
+  project: mirage-vla
+  run_name: stage2_imitation
+  log_every: 20
+  image_log_every: 500

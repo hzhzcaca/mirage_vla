@@ -1,0 +1,13 @@
+# Ablation A1: disable SE(3) equivariance regularizer.
+# Tests whether the equivariance loss actually contributes to cross-embodiment transfer.
+# Expected: cross-embodiment success rate drops by 5-12% (Table 3 row 1).
+inherit_from: ../stage1_ddp.yaml
+output_dir: ./runs/ablations/no_equivariance
+loss:
+  fm: 1.0
+  equiv: 0.0       # ← ablated
+  contrast: 0.3
+  wm_pred: 1.0
+  wm_critic: 0.5
+logging:
+  run_name: ablation_no_equivariance

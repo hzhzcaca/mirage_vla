@@ -1,0 +1,13 @@
+# Ablation A2: disable cross-embodiment InfoNCE contrast.
+# Tests whether forcing same-task latents from different embodiments to be close
+# actually helps. Expected: zero-shot transfer drops sharply, same-embodiment unchanged.
+inherit_from: ../stage1_ddp.yaml
+output_dir: ./runs/ablations/no_cross_contrast
+loss:
+  fm: 1.0
+  equiv: 0.5
+  contrast: 0.0    # ← ablated
+  wm_pred: 1.0
+  wm_critic: 0.5
+logging:
+  run_name: ablation_no_cross_contrast

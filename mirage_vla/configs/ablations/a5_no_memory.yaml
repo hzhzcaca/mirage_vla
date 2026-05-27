@@ -1,0 +1,10 @@
+# Ablation A5: disable manifold-indexed skill memory.
+# The model trains identically but at inference we skip the FAISS retrieval and
+# the Bayesian fusion of memory prior into S2's target region.
+# Expected: minor drop on common tasks, larger drop on rare / long-tail tasks.
+inherit_from: ../stage2_paligemma.yaml
+output_dir: ./runs/ablations/no_memory
+inference:
+  use_memory: false   # ← ablated
+logging:
+  run_name: ablation_no_memory

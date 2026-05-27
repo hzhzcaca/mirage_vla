@@ -1,0 +1,42 @@
+seed: 42
+output_dir: ./runs/stage1_ddp
+
+inherit_from: stage1.yaml
+
+distributed:
+  enabled: true
+  backend: nccl                  # use 'gloo' for CPU-only debug
+  parallelism: ddp               # 'ddp' | 'fsdp'
+
+data:
+  # The DDP loader uses OXE_RLDS instead of the parquet stub.
+  source: oxe_rlds
+  shards_dir: ${oc.env:TFDS_DATA_DIR,/data/oxe}
+  use_human_video: true
+  image_size: 224
+  # Per-rank batch size — global batch = batch_size * world_size
+  batch_size: 64
+  num_workers: 4
+  chunk_len: 16
+  rollout_horizon: 16
+  # Default OXE pretraining mix (see oxe_rlds.default_pretraining_mix)
+  mix: default
+
+train:
+  # Scale LR linearly with effective batch size.
+  epochs: 30
+  lr: 6.0e-4                     # = 3e-4 * (world_size * batch_size / 256)
+  warmup_steps: 4000
+  weight_decay: 0.01
+  grad_clip: 1.0
+  amp: true
+  log_every: 50
+  save_every: 5000
+
+logging:
+  use_wandb: true
+  use_tensorboard: true
+  project: mirage-vla
+  run_name: stage1_ddp_oxe
+  log_every: 50
+  image_log_every: 2000

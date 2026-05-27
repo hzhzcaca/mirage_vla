@@ -1,0 +1,58 @@
+name: mirage
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  # CUDA + PyTorch (pin to a CUDA version matching your driver)
+  - pytorch::pytorch=2.3.*
+  - pytorch::torchvision=0.18.*
+  - pytorch::pytorch-cuda=12.1
+  # numerical / data
+  - numpy=1.26.*
+  - pillow
+  - pyarrow
+  - h5py
+  - opencv
+  - ffmpeg
+  - av
+  # Faiss (CPU; switch to faiss-gpu if you want memory on GPU)
+  - faiss-cpu=1.7.*
+  - pip:
+      # Core
+      - einops>=0.7
+      - omegaconf>=2.3
+      - hydra-core>=1.3
+      - tqdm
+      - pyyaml
+      # HF stack for PaliGemma
+      - transformers>=4.42
+      - accelerate>=0.30
+      - peft>=0.11
+      - safetensors
+      - sentencepiece
+      - bitsandbytes>=0.43       # 8-bit optimizer / kv-cache
+      # Logging / viz
+      - wandb>=0.17
+      - tensorboard>=2.16
+      - matplotlib
+      - scikit-learn>=1.4
+      - umap-learn>=0.5
+      # SE(3) equivariance
+      - e3nn>=0.5
+      # RL / sim
+      - gymnasium>=0.29
+      - mujoco>=3.1              # required by LIBERO/robosuite
+      - imageio[ffmpeg]
+      # OXE / RLDS (optional; comment out on no-TF setups)
+      - tensorflow>=2.15
+      - tensorflow-datasets>=4.9
+      # LIBERO and its sim deps — install from source for latest fixes
+      - "robosuite==1.4.1"
+      - "git+https://github.com/Lifelong-Robot-Learning/LIBERO.git@master"
+      # dev
+      - pytest>=8
+      - black
+      - ruff

@@ -1,0 +1,17 @@
+# Ablation A3: disable CWMR (counterfactual world-model verification).
+# At inference, S2 commits to its first proposal rather than picking the best of K
+# via Wψ rollout. Implementation: set rollout_K=1 to skip the verification loop.
+# Expected: success rate drops 8-15% on long-horizon LIBERO-Long.
+inherit_from: ../stage2_paligemma.yaml
+output_dir: ./runs/ablations/no_cwmr
+s2:
+  rollout_K: 1     # ← only one proposal, no verification choice
+  rollout_H: 16
+  target_region_dim: 64
+  temperature: 1.0
+loss:
+  imitation: 1.0
+  cot_alignment: 0.5
+  critic: 0.0      # don't train the critic since we no longer use it
+logging:
+  run_name: ablation_no_cwmr

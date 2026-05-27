@@ -1,0 +1,32 @@
+seed: 42
+output_dir: ./runs/stage2_paligemma
+stage1_ckpt: ./runs/stage1/last.pt
+
+inherit_from: stage2.yaml
+
+# ---- Real PaliGemma backbone ----
+vlm:
+  type: paligemma                # "paligemma" | "paligemma_8bit" | "paligemma_4bit" | "mock"
+  model_name: google/paligemma-3b-pt-224
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  freeze_vision: true
+  freeze_text: true              # base LM frozen; only LoRA + projector + heads train
+
+# Override LR for LoRA params: smaller than the rest.
+train:
+  epochs: 30
+  lr: 1.0e-4                     # everything except LoRA
+  lr_lora: 5.0e-5                # LoRA adapter LR
+  warmup_steps: 1000
+  grad_clip: 1.0
+  amp: true
+
+logging:
+  use_wandb: true
+  use_tensorboard: true
+  project: mirage-vla
+  run_name: stage2_paligemma_libero
+  log_every: 50
+  image_log_every: 1000

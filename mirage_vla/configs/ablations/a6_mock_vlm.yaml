@@ -1,0 +1,14 @@
+# Ablation A6: replace PaliGemma-3B with the small mock VLM.
+# Tests how much of the gain comes from the strong vision-language backbone.
+# Expected: large success drop (~15-25%), confirming PaliGemma's contribution
+# beyond simple visual features.
+inherit_from: ../stage2.yaml
+output_dir: ./runs/ablations/mock_vlm
+vlm:
+  type: mock              # ← ablated
+  hidden_dim: 1024
+  n_layers: 12
+  n_heads: 16
+  frozen_layers: 0
+logging:
+  run_name: ablation_mock_vlm

@@ -1,0 +1,80 @@
+seed: 42
+output_dir: ./runs/stage1
+
+# ---- Latent Action Manifold ----
+lam:
+  action_dim: 7              # 6-DoF EE delta + gripper
+  chunk_len: 16              # action chunk horizon
+  latent_dim: 64             # dim of the manifold
+  hidden_dim: 512
+  n_layers: 6
+  n_heads: 8
+  dropout: 0.0
+  flow_n_steps: 10           # Euler steps for sampling
+
+# ---- World Model Wψ ----
+world_model:
+  obs_latent_dim: 256        # from frozen vision encoder
+  action_latent_dim: 64      # equals lam.latent_dim
+  hidden_dim: 512
+  n_layers: 4
+  rollout_horizon: 16
+  critic_hidden: 256
+
+# ---- Per-embodiment decoders ----
+decoders:
+  embodiments:
+    - name: franka_7dof
+      action_dim: 7
+    - name: aloha_14dof
+      action_dim: 14
+    - name: h1_humanoid
+      action_dim: 26
+    - name: quadruped
+      action_dim: 12
+
+# ---- Vision encoder (frozen) ----
+vision_encoder:
+  type: dinov2_vits14         # placeholder name; pluggable
+  out_dim: 384
+  frozen: true
+
+# ---- Data ----
+data:
+  dataset: open_x_embodiment
+  shards_dir: /data/oxe        # parquet/RLDS sharded data
+  human_video_dir: /data/howto100m
+  use_human_video: true
+  image_size: 224
+  batch_size: 256
+  num_workers: 8
+  episode_max_steps: 200
+
+# ---- Training ----
+train:
+  epochs: 30
+  lr: 3.0e-4
+  warmup_steps: 2000
+  weight_decay: 0.01
+  grad_clip: 1.0
+  amp: true
+  log_every: 50
+  save_every: 5000
+  val_every: 2000
+
+# ---- Loss weights ----
+loss:
+  fm: 1.0                   # flow matching
+  equiv: 0.5                # SE(3) equivariance regularizer
+  contrast: 0.3             # cross-embodiment contrast
+  wm_pred: 1.0              # latent prediction
+  wm_critic: 0.5            # task-success critic
+
+# ---- Logging ----
+logging:
+  use_wandb: false
+  use_tensorboard: true
+  project: mirage-vla
+  run_name: stage1_lam_wm_pretrain
+  log_every: 50
+  image_log_every: 1000

@@ -1,0 +1,17 @@
+# Ablation A7: chain-of-thought on language tokens (ECoT-style) instead of on
+# the LAM. We disable the CoT-alignment loss (which forces S2's region mean to
+# match the LAM encoding of GT actions), and instead supervise S2 to output
+# language reasoning tokens that we decode separately. This isolates the paper's
+# central claim that reasoning belongs on the manifold, not in language.
+# Expected: matches ECoT / CoT-VLA results; clearly worse than ours on
+# LIBERO-Long, because the language CoT does not give a gradient signal back to
+# the action chunk.
+inherit_from: ../stage2_paligemma.yaml
+output_dir: ./runs/ablations/cot_language
+loss:
+  imitation: 1.0
+  cot_alignment: 0.0     # ← no manifold-level alignment
+  cot_language: 0.5      # ← supervise S2 LM head on language CoT tokens (see code)
+  critic: 0.3
+logging:
+  run_name: ablation_cot_language

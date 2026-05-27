@@ -1,0 +1,14 @@
+# Ablation A4: disable tri-rate scheduling.
+# We collapse S0/S1/S2 to a single rate (no asynchrony, no disagreement-triggered replan).
+# Implementation: TriRateConfig has all three periods equal at 5 ms.
+# Expected: inference fps drops (S2 is the slow path), and recovery from
+# perturbations gets worse since the disagreement signal never fires.
+inherit_from: ../stage2_paligemma.yaml
+output_dir: ./runs/ablations/no_tri_rate
+inference:
+  T_s0: 0.005
+  T_s1: 0.005      # ← was 0.05
+  T_s2: 0.005      # ← was 0.5
+  kl_replan_threshold: 1.0e9   # never trigger disagreement replan
+logging:
+  run_name: ablation_no_tri_rate

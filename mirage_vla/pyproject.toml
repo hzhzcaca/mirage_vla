@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mirage_vla"
+version = "0.1.0"
+description = "MIRAGE-VLA: Manifold Imagination and Reflective Action Generation"
+requires-python = ">=3.10,<3.12"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Anonymous" }]
+
+dependencies = [
+  # Core DL
+  "torch>=2.3,<2.5",
+  "torchvision>=0.18",
+  "numpy>=1.26",
+  "einops>=0.7",
+  "omegaconf>=2.3",
+  "hydra-core>=1.3",
+  "tqdm",
+  "pyyaml",
+  "pillow",
+  "pyarrow",
+  "h5py",
+  "av",
+  "opencv-python",
+  # HF / PaliGemma
+  "transformers>=4.42",
+  "accelerate>=0.30",
+  "peft>=0.11",
+  "safetensors",
+  "sentencepiece",
+  # Memory + retrieval
+  "faiss-cpu>=1.7",
+  # SE(3) equivariance
+  "e3nn>=0.5",
+  # Logging / viz
+  "wandb>=0.17",
+  "tensorboard>=2.16",
+  "matplotlib",
+  "scikit-learn>=1.4",
+  "umap-learn>=0.5",
+  # RL / sim
+  "gymnasium>=0.29",
+  "mujoco>=3.1",
+  "imageio[ffmpeg]",
+]
+
+[project.optional-dependencies]
+# Open X-Embodiment ingestion (needs TF + TFDS)
+oxe = [
+  "tensorflow>=2.15",
+  "tensorflow-datasets>=4.9",
+]
+# 8-bit optimizers and quantized PaliGemma
+quant = [
+  "bitsandbytes>=0.43",
+]
+# LIBERO benchmark — pulled from GitHub
+libero = [
+  "robosuite==1.4.1",
+]
+dev = [
+  "pytest>=8",
+  "black",
+  "ruff",
+]
+
+[project.scripts]
+mirage-train1   = "scripts.train_stage1:main"
+mirage-train2   = "scripts.train_stage2:main"
+mirage-train2-pg = "scripts.train_stage2_paligemma:main"
+mirage-train3   = "scripts.train_stage3:main"
+mirage-eval     = "scripts.eval_libero:main"
+mirage-demo     = "scripts.demo_inference:main"
+
+[tool.setuptools.packages.find]
+include = ["mirage_vla*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.uv]
+# Resolution preference: prefer pre-built wheels for torch/cuda
+prerelease = "allow"
